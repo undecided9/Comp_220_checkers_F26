@@ -1,3 +1,8 @@
+import java.awt.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+
 public class Board {
     final int boardSize = 8;
 
@@ -9,58 +14,144 @@ public class Board {
 
     //black (boolean false) forward is row - 1
     //white (boolean true) forward is row + 1
-    public void Move(int pieceRow, int pieceCol, boolean curTeam) {
-
+    public boolean Move(int pieceRow, int pieceCol, int moveRow, int moveCol, boolean curTeam) {
+        Point attemptedMove = new Point(moveCol, moveRow);
 
         pieceRow -= 1;
 
         pieceCol -= 1;
-        //normalizes the boards piece locations 
+        //normalizes the boards piece locations
         //checks if piece is present location
         if (!this.hasPiece(pieceRow, pieceCol)) {
             throw new NullPointerException("there is no piece at the selected location");
         }
 
-        //checks if piece is of the same team 
+        //checks if piece is of the same team
         if (board[pieceRow][pieceCol].getTeam() != curTeam) {
             throw new IllegalArgumentException("You cannot move the opposing players piece");
         }
 
-        //white team move operation 
-        
-        if(board[pieceRow][pieceCol].getTeam()){
-            
-            //move operation of man
-            if(!board[pieceRow][pieceCol].getTitle()){
-                if(this.hasPiece(pieceRow + 1,pieceCol + 1) || board[pieceRow + 1][pieceCol + 1].getTeam() == curTeam){
+        //white team move operation
 
-                }
-            }
-            
-            //piece operation when king
-            if(board[pieceRow][pieceCol].getTitle()){
-
-            }
-        }
-        
-        //black team move operation
-        else{
-
-            
+        if (board[pieceRow][pieceCol].getTeam()) {
 
             //move operation of man
             if (!board[pieceRow][pieceCol].getTitle()) {
-                    
-                    
+                ArrayList<Point> validMoves = new ArrayList<>();
+                Map<Point, Point> takes = new HashMap<>();
+                Point p1 = new Point(pieceCol + 1, pieceRow + 1);
+                Point p2 = new Point(pieceCol - 1, pieceRow + 1);
+                if (inBounds(p1) && inBounds(new Point(p1.x + 1, p1.y + 1)) && board[p1.y + 1][p1.x + 1] == null && board[p1.y][p1.x] != null && board[p1.y][p1.x].getTeam() != curTeam) {
+                    Point validPoint = new Point(p1.x + 1, p1.y + 1);
+                    validMoves.add(validPoint);
+                    takes.put(validPoint, p1);
+                }
 
+                if (inBounds(p2) && inBounds(new Point(p2.x - 1, p2.y + 1)) && board[p2.y + 1][p2.x - 1] == null && board[p2.y][p2.x] != null && board[p2.y][p2.x].getTeam() != curTeam) {
+                    Point validPoint = new Point(p2.x - 1, p2.y + 1);
+                    validMoves.add(validPoint);
+                    takes.put(validPoint, p2);
+                }
+                if (inBounds(p1) && board[p1.y][p1.x] == null)
+                    validMoves.add(p1);
+                if (inBounds(p2) && board[p2.y][p2.x] == null)
+                    validMoves.add(p2);
+
+                if (validMoves.contains(attemptedMove)) {
+                    board[attemptedMove.y][attemptedMove.x] = board[pieceRow][pieceCol];
+                    removePiece(pieceRow, pieceCol);
+                    if (takes.containsKey(attemptedMove))
+                        removePiece(takes.get(attemptedMove).y, takes.get(attemptedMove).x);
+                    return true;
+                }
             }
-
-            //piece operation when king
-            if (board[pieceRow][pieceCol].getTitle()) {
-
-            }
-            
         }
+        //black team move operation
+        else {
+            //move operation of man
+            if (!board[pieceRow][pieceCol].getTitle()) {
+                ArrayList<Point> validMoves = new ArrayList<>();
+                Map<Point, Point> takes = new HashMap<>();
+                Point p3 = new Point(pieceCol + 1, pieceRow - 1);
+                Point p4 = new Point(pieceCol - 1, pieceRow - 1);
+                if (inBounds(p3) && inBounds(new Point(p3.x + 1, p3.y + 1)) && board[p3.y - 1][p3.x + 1] == null && board[p3.y][p3.x] != null && board[p3.y][p3.x].getTeam() != curTeam) {
+                    Point validPoint = new Point(p3.x + 1, p3.y + 1);
+                    validMoves.add(validPoint);
+                    takes.put(validPoint, p3);
+                }
+
+                if (inBounds(p4) && inBounds(new Point(p4.x - 1, p4.y - 1)) && board[p4.y - 1][p4.x - 1] == null && board[p4.y][p4.x] != null && board[p4.y][p4.x].getTeam() != curTeam) {
+                    Point validPoint = new Point(p4.x - 1, p4.y + 1);
+                    validMoves.add(validPoint);
+                    takes.put(validPoint, p4);
+                }
+                if (inBounds(p3) && board[p3.y][p3.x] == null)
+                    validMoves.add(p3);
+                if (inBounds(p4) && board[p4.y][p4.x] == null)
+                    validMoves.add(p4);
+
+                if (validMoves.contains(attemptedMove)) {
+                    board[attemptedMove.y][attemptedMove.x] = board[pieceRow][pieceCol];
+                    removePiece(pieceRow, pieceCol);
+                    if (takes.containsKey(attemptedMove))
+                        removePiece(takes.get(attemptedMove).y, takes.get(attemptedMove).x);
+                    return true;
+                }
+            }
+        }
+        //move operation of man
+        if (!board[pieceRow][pieceCol].getTitle()) {
+            ArrayList<Point> validMoves = new ArrayList<>();
+            Map<Point, Point> takes = new HashMap<>();
+            Point p1 = new Point(pieceCol + 1, pieceRow + 1);
+            Point p2 = new Point(pieceCol - 1, pieceRow + 1);
+            Point p3 = new Point(pieceCol + 1, pieceRow - 1);
+            Point p4 = new Point(pieceCol - 1, pieceRow - 1);
+            if (inBounds(p1) && inBounds(new Point(p1.x + 1, p1.y + 1)) && board[p1.y + 1][p1.x + 1] == null && board[p1.y][p1.x] != null && board[p1.y][p1.x].getTeam() != curTeam) {
+                Point validPoint = new Point(p1.x + 1, p1.y + 1);
+                validMoves.add(validPoint);
+                takes.put(validPoint, p1);
+            }
+
+            if (inBounds(p2) && inBounds(new Point(p2.x - 1, p2.y + 1)) && board[p2.y + 1][p2.x - 1] == null && board[p2.y][p2.x] != null && board[p2.y][p2.x].getTeam() != curTeam) {
+                Point validPoint = new Point(p2.x - 1, p2.y + 1);
+                validMoves.add(validPoint);
+                takes.put(validPoint, p2);
+            }
+
+            if (inBounds(p3) && inBounds(new Point(p3.x + 1, p3.y + 1)) && board[p3.y - 1][p3.x + 1] == null && board[p3.y][p3.x] != null && board[p3.y][p3.x].getTeam() != curTeam) {
+                Point validPoint = new Point(p3.x + 1, p3.y + 1);
+                validMoves.add(validPoint);
+                takes.put(validPoint, p3);
+            }
+
+            if (inBounds(p4) && inBounds(new Point(p4.x - 1, p4.y - 1)) && board[p4.y - 1][p4.x - 1] == null && board[p4.y][p4.x] != null && board[p4.y][p4.x].getTeam() != curTeam) {
+                Point validPoint = new Point(p4.x - 1, p4.y + 1);
+                validMoves.add(validPoint);
+                takes.put(validPoint, p4);
+            }
+            if (inBounds(p1) && board[p1.y][p1.x] == null)
+                validMoves.add(p1);
+            if (inBounds(p2) && board[p2.y][p2.x] == null)
+                validMoves.add(p2);
+            if (inBounds(p3) && board[p3.y][p3.x] == null)
+                validMoves.add(p3);
+            if (inBounds(p4) && board[p4.y][p4.x] == null)
+                validMoves.add(p4);
+
+            if (validMoves.contains(attemptedMove)) {
+                board[attemptedMove.y][attemptedMove.x] = board[pieceRow][pieceCol];
+                removePiece(pieceRow, pieceCol);
+                if (takes.containsKey(attemptedMove))
+                    removePiece(takes.get(attemptedMove).y, takes.get(attemptedMove).x);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean inBounds(Point p) {
+        return p.x <= boardSize && p.y <= boardSize && p.x >= 0 && p.y >= 0;
     }
 
     //turns a man piece that reaches the back rank into a king
@@ -121,7 +212,7 @@ public class Board {
 
     }
 
-    //returns true when there are no pieces remaining of the opponent 
+    //returns true when there are no pieces remaining of the opponent
     public boolean hasWon(boolean curTeam) {
 
         //walks through matrix by row
@@ -130,9 +221,9 @@ public class Board {
             //walks through row by piece
             for (Piece piece : row) {
 
-                //if the current piece is not null, check if the current team 
-                //equals the checked pieces team 
-                //return false if not equal  
+                //if the current piece is not null, check if the current team
+                //equals the checked pieces team
+                //return false if not equal
                 if (piece != null) {
                     if (piece.getTeam() != curTeam) {
                         return false;
@@ -160,7 +251,7 @@ public class Board {
     }
 
     //sets the board to the starting position
-    //hard coded because setBoard is not going to be altered 
+    //hard coded because setBoard is not going to be altered
     public void setBoard() {
 
         //white team
@@ -189,7 +280,7 @@ public class Board {
 
         board[2][7] = new Piece(true, false);
 
-        //black team 
+        //black team
 
         board[5][0] = new Piece(false, false);
 
