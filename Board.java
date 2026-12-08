@@ -14,21 +14,23 @@ public class Board {
 
     //black (boolean false) forward is row - 1
     //white (boolean true) forward is row + 1
-    public boolean Move(int pieceRow, int pieceCol, int moveRow, int moveCol, boolean curTeam) {
+    public boolean move(int pieceRow, int pieceCol, int moveRow, int moveCol, boolean curTeam) {
+        //normalizes the boards piece locations
+        pieceRow -= 1;
+        pieceCol -= 1;
+        moveRow -= 1;
+        moveCol -= 1;
+
         Point attemptedMove = new Point(moveCol, moveRow);
 
-        pieceRow -= 1;
-
-        pieceCol -= 1;
-        //normalizes the boards piece locations
         //checks if piece is present location
         if (!this.hasPiece(pieceRow, pieceCol)) {
-            throw new NullPointerException("there is no piece at the selected location");
+            return false;
         }
 
         //checks if piece is of the same team
         if (board[pieceRow][pieceCol].getTeam() != curTeam) {
-            throw new IllegalArgumentException("You cannot move the opposing players piece");
+            return false;
         }
 
         //white team move operation
@@ -74,8 +76,8 @@ public class Board {
                 Map<Point, Point> takes = new HashMap<>();
                 Point p3 = new Point(pieceCol + 1, pieceRow - 1);
                 Point p4 = new Point(pieceCol - 1, pieceRow - 1);
-                if (inBounds(p3) && inBounds(new Point(p3.x + 1, p3.y + 1)) && board[p3.y - 1][p3.x + 1] == null && board[p3.y][p3.x] != null && board[p3.y][p3.x].getTeam() != curTeam) {
-                    Point validPoint = new Point(p3.x + 1, p3.y + 1);
+                if (inBounds(p3) && inBounds(new Point(p3.x + 1, p3.y - 1)) && board[p3.y - 1][p3.x + 1] == null && board[p3.y][p3.x] != null && board[p3.y][p3.x].getTeam() != curTeam) {
+                    Point validPoint = new Point(p3.x + 1, p3.y - 1);
                     validMoves.add(validPoint);
                     takes.put(validPoint, p3);
                 }
@@ -119,8 +121,8 @@ public class Board {
                 takes.put(validPoint, p2);
             }
 
-            if (inBounds(p3) && inBounds(new Point(p3.x + 1, p3.y + 1)) && board[p3.y - 1][p3.x + 1] == null && board[p3.y][p3.x] != null && board[p3.y][p3.x].getTeam() != curTeam) {
-                Point validPoint = new Point(p3.x + 1, p3.y + 1);
+            if (inBounds(p3) && inBounds(new Point(p3.x + 1, p3.y - 1)) && board[p3.y - 1][p3.x + 1] == null && board[p3.y][p3.x] != null && board[p3.y][p3.x].getTeam() != curTeam) {
+                Point validPoint = new Point(p3.x + 1, p3.y - 1);
                 validMoves.add(validPoint);
                 takes.put(validPoint, p3);
             }
@@ -151,19 +153,21 @@ public class Board {
     }
 
     public boolean inBounds(Point p) {
-        return p.x <= boardSize && p.y <= boardSize && p.x >= 0 && p.y >= 0;
+        return p.x < boardSize && p.y < boardSize && p.x >= 0 && p.y >= 0;
     }
 
     //turns a man piece that reaches the back rank into a king
     public void promote() {
         for (int col = 0; col < board[0].length; col++) {
-
-            if (!board[0][col].getTeam() && !board[0][col].getTitle()) {
-                board[0][col].setTitle(true);
+            if(this.hasPiece(0, col)) {
+                if (!board[0][col].getTeam() && !board[0][col].getTitle()) {
+                    board[0][col].setTitle(true);
+                }
             }
-
-            if (board[7][col].getTeam() && !board[7][col].getTitle()) {
-                board[7][col].setTitle(true);
+            if(this.hasPiece(7, col)) {
+                if (board[7][col].getTeam() && !board[7][col].getTitle()) {
+                    board[7][col].setTitle(true);
+                }
             }
         }
 
@@ -239,9 +243,9 @@ public class Board {
     public boolean hasPiece(int row, int col) {
 
         if (row > 8 || col > 8 || row < 1 || col < 1) {
-            throw new IndexOutOfBoundsException("Board location does not exist.");
+            return false;
         } else if (((row % 2) + (col % 2)) % 2 != 1) {
-            throw new IndexOutOfBoundsException("A piece will not exist here.");
+            return false;
         }
 
 
