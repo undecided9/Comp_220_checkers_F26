@@ -23,12 +23,12 @@ public class Board {
         //normalizes the boards piece locations
         //checks if piece is present location
         if (!this.hasPiece(pieceRow, pieceCol)) {
-            throw new NullPointerException("there is no piece at the selected location");
+            return false;
         }
 
         //checks if piece is of the same team
         if (board[pieceRow][pieceCol].getTeam() != curTeam) {
-            throw new IllegalArgumentException("You cannot move the opposing players piece");
+            return false;
         }
 
         //white team move operation
@@ -239,9 +239,9 @@ public class Board {
     public boolean hasPiece(int row, int col) {
 
         if (row > 8 || col > 8 || row < 0 || col < 0) {
-            throw new IndexOutOfBoundsException("Board location does not exist.");
+            return false;
         } else if (((row % 2) + (col % 2)) % 2 != 1) {
-            throw new IndexOutOfBoundsException("A piece will not exist here.");
+            return false;
         }
 
 
